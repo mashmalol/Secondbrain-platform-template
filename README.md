@@ -12,6 +12,22 @@ The original export files are read-only inputs and are never modified.
 
 ---
 
+## Screenshots
+
+![The Dots view: every chat as a star, joined to the chats it shares topics with](docs/screenshots/dots.png)
+
+*Dots — hover any chat to see its date, tags, and strongest neighbours with similarity scores.*
+
+| Dashboard | Archive |
+|---|---|
+| ![Dashboard with archive stats, activity chart, and recent sessions](docs/screenshots/dashboard.png) | ![Archive timeline tree with provider filters and session list](docs/screenshots/archive.png) |
+
+| Search | Session reader |
+|---|---|
+| ![Full-text search with highlighted snippets grouped by session](docs/screenshots/search.png) | ![Session reader with reasoning blocks and tool traces](docs/screenshots/session.png) |
+
+---
+
 ## Quick start
 
 ```bash
@@ -232,4 +248,3 @@ attachment URLs follow `import.meta.env.BASE_URL` automatically.
 - **401/403 from the provider** — the key was rejected; replace it in Settings.
 - **A document file is missing** — 81 document references were not included in the
   original export. The reader shows a notice instead of a broken attachment.
-# SecondMash
