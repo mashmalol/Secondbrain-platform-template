@@ -1,0 +1,14 @@
+node_modules
+dist
+public/brain
+
+# Local export folders and personal archive metadata — never published
+chat_sessions/
+open ai chat/
+chat_session_index.json
+manifest.json
+user.json
+
+*.local
+*.tsbuildinfo
+.DS_Store
