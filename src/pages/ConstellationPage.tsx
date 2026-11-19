@@ -68,7 +68,7 @@ interface ScreenPoint {
   r: number;
 }
 
-const radiusOf = (node: SceneNode) => 2.1 + Math.min(node.degree, 8) * 0.42;
+const radiusOf = (node: SceneNode) => 1.8 + Math.min(node.degree, 8) * 0.34;
 
 export function ConstellationPage() {
   const navigate = useNavigate();
@@ -190,7 +190,7 @@ export function ConstellationPage() {
     ctx.clearRect(0, 0, width, height);
 
     const view = viewRef.current;
-    const pad = width < 640 ? 26 : 54;
+    const pad = width < 640 ? 20 : 42;
     const gw = Math.max(1, width - pad * 2);
     const gh = Math.max(1, height - pad * 2);
     const zoom = Math.min(1.7, Math.max(0.75, Math.sqrt(view.k)));
@@ -225,18 +225,18 @@ export function ConstellationPage() {
       if (!from || !to || !a || !b) continue;
       if (hiddenBySource(from) || hiddenBySource(to)) continue;
 
-      let alpha = 0.09 + link.w * 0.33;
-      let width2 = 0.5 + link.w * 2.2;
+      let alpha = 0.13 + link.w * 0.42;
+      let width2 = 0.6 + link.w * 2.6;
       if (matching) {
-        alpha = matching.has(link.a) && matching.has(link.b) ? 0.22 + link.w * 0.45 : 0.025;
-        width2 = 0.4 + link.w * 1.6;
+        alpha = matching.has(link.a) && matching.has(link.b) ? 0.26 + link.w * 0.5 : 0.03;
+        width2 = 0.45 + link.w * 1.9;
       }
       if (hoveredId) {
         if (link.a === hoveredId || link.b === hoveredId) {
-          alpha = 0.5 + link.w * 0.42;
-          width2 = 1 + link.w * 2.4;
+          alpha = 0.55 + link.w * 0.4;
+          width2 = 1.1 + link.w * 2.6;
         } else {
-          alpha = 0.035;
+          alpha = 0.05;
           width2 = 0.4;
         }
       }
@@ -265,7 +265,7 @@ export function ConstellationPage() {
       if (hoveredId) {
         if (node.id === hoveredId) alpha = 1;
         else if (neighbours.has(node.id) && alpha > 0.2) alpha = Math.max(alpha, 0.92);
-        else if (!matching || !matching.has(node.id)) alpha = Math.min(alpha, 0.18);
+        else if (!matching || !matching.has(node.id)) alpha = Math.min(alpha, 0.28);
       }
       if (alpha <= 0.03) continue;
 
@@ -274,7 +274,7 @@ export function ConstellationPage() {
 
       ctx.fillStyle = rgba(rgb, alpha * 0.1);
       ctx.beginPath();
-      ctx.arc(point.x, point.y, r * 2.2, 0, TAU);
+      ctx.arc(point.x, point.y, r * 1.9, 0, TAU);
       ctx.fill();
 
       ctx.fillStyle = rgba(rgb, alpha);

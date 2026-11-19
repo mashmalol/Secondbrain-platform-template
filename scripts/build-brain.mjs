@@ -643,7 +643,7 @@ function buildConstellation(sessions, vectors) {
   }
 
   let temperature = 0.05;
-  for (let iteration = 0; iteration < 360; iteration++) {
+  for (let iteration = 0; iteration < 420; iteration++) {
     for (let i = 0; i < count; i++) {
       const ix = pos[i * 2];
       const iy = pos[i * 2 + 1];
@@ -651,13 +651,13 @@ function buildConstellation(sessions, vectors) {
         let dx = pos[j * 2] - ix;
         let dy = pos[j * 2 + 1] - iy;
         let distance2 = dx * dx + dy * dy;
-        if (distance2 > 0.14) continue;
+        if (distance2 > 0.22) continue;
         if (distance2 < 1e-7) {
           dx = (random() - 0.5) * 0.002;
           dy = (random() - 0.5) * 0.002;
           distance2 = dx * dx + dy * dy;
         }
-        const force = 0.000020 / distance2;
+        const force = 0.000030 / distance2;
         const distance = Math.sqrt(distance2);
         const fx = (dx / distance) * force;
         const fy = (dy / distance) * force;
@@ -672,8 +672,8 @@ function buildConstellation(sessions, vectors) {
       const dx = pos[link.j * 2] - pos[link.i * 2];
       const dy = pos[link.j * 2 + 1] - pos[link.i * 2 + 1];
       const distance = Math.hypot(dx, dy) || 1e-6;
-      const rest = 0.024 + (1 - link.similarity) * 0.11;
-      const force = (distance - rest) * 0.16 * (0.4 + link.similarity);
+      const rest = 0.034 + (1 - link.similarity) * 0.13;
+      const force = (distance - rest) * 0.15 * (0.4 + link.similarity);
       const fx = (dx / distance) * force;
       const fy = (dy / distance) * force;
       vel[link.i * 2] += fx;
@@ -683,8 +683,8 @@ function buildConstellation(sessions, vectors) {
     }
 
     for (let i = 0; i < count; i++) {
-      let vx = (vel[i * 2] - pos[i * 2] * 0.0035) * 0.84;
-      let vy = (vel[i * 2 + 1] - pos[i * 2 + 1] * 0.0035) * 0.84;
+      let vx = (vel[i * 2] - pos[i * 2] * 0.0024) * 0.84;
+      let vy = (vel[i * 2 + 1] - pos[i * 2 + 1] * 0.0024) * 0.84;
       const speed = Math.hypot(vx, vy);
       if (speed > temperature) {
         vx = (vx / speed) * temperature;
@@ -712,10 +712,63 @@ function buildConstellation(sessions, vectors) {
   const spanY = maxY - minY || 1;
   const round = value => Math.round(value * 10000) / 10000;
 
+  const nx = new Float64Array(count);
+  const ny = new Float64Array(count);
+  for (let i = 0; i < count; i++) {
+    nx[i] = (pos[i * 2] - minX) / spanX;
+    ny[i] = (pos[i * 2 + 1] - minY) / spanY;
+  }
+
+  // A force layout crowds the middle, which hides the lines between chats. A
+  // gentle radial expansion opens the centre while keeping the organic shape,
+  // then a short repulsion-only pass pulls apart the tightest knots. Both steps
+  // are deterministic; the map is refitted to the unit square afterwards.
+  const gamma = 0.78;
+  for (let i = 0; i < count; i++) {
+    const dx = nx[i] - 0.5;
+    const dy = ny[i] - 0.5;
+    const radius = Math.hypot(dx, dy) || 1e-6;
+    const scale = Math.pow(radius, gamma) / radius;
+    nx[i] = 0.5 + dx * scale;
+    ny[i] = 0.5 + dy * scale;
+  }
+
+  const minGap = 0.045;
+  for (let pass = 0; pass < 60; pass++) {
+    const pushX = new Float64Array(count);
+    const pushY = new Float64Array(count);
+    for (let i = 0; i < count; i++) {
+      for (let j = i + 1; j < count; j++) {
+        const dx = nx[j] - nx[i];
+        const dy = ny[j] - ny[i];
+        const distance = Math.hypot(dx, dy);
+        if (distance >= minGap || distance < 1e-9) continue;
+        const force = ((minGap - distance) / minGap) * 0.32;
+        const ux = (dx / distance) * force;
+        const uy = (dy / distance) * force;
+        pushX[i] -= ux;
+        pushY[i] -= uy;
+        pushX[j] += ux;
+        pushY[j] += uy;
+      }
+    }
+    for (let i = 0; i < count; i++) {
+      const push = Math.hypot(pushX[i], pushY[i]);
+      const limit = push > 0.0035 ? 0.0035 / push : 1;
+      nx[i] += pushX[i] * limit;
+      ny[i] += pushY[i] * limit;
+    }
+  }
+
+  const fitX = Math.max(...nx) - Math.min(...nx) || 1;
+  const fitY = Math.max(...ny) - Math.min(...ny) || 1;
+  const offsetX = Math.min(...nx);
+  const offsetY = Math.min(...ny);
+
   const nodes = sessions.map((session, i) => ({
     id: session.id,
-    x: round((pos[i * 2] - minX) / spanX),
-    y: round((pos[i * 2 + 1] - minY) / spanY),
+    x: round((nx[i] - offsetX) / fitX),
+    y: round((ny[i] - offsetY) / fitY),
     degree: degree[i]
   }));
   const rowsById = new Map(sessions.map(session => [session.id, session]));
