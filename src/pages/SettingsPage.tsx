@@ -25,6 +25,7 @@ import { Spinner } from '../components/ui/Bits';
 import { useMeta } from '../hooks/useAsync';
 import { useSettings } from '../hooks/useSettings';
 import { useConversations, conversationsStore } from '../lib/conversations';
+import { continuationsStore } from '../lib/continuations';
 import { DEFAULT_EFFORTS, DEFAULT_SETTINGS, maskKey, presetFor } from '../lib/settings';
 import { notesStore, useNotes } from '../lib/notes';
 import { backupFilename, downloadBackup, importBackup } from '../lib/backup';
@@ -63,13 +64,20 @@ export function SettingsPage() {
     setNotice({ tone: 'importing', message: `Reading ${file.name}…` });
     try {
       const result = await importBackup(file);
-      const added = result.addedNotes + result.addedConversations;
+      const added = result.addedNotes + result.addedConversations + result.addedContinuations;
+      const parts = [
+        `${result.addedNotes} ${result.addedNotes === 1 ? 'note' : 'notes'}`,
+        `${result.addedConversations} ${result.addedConversations === 1 ? 'conversation' : 'conversations'}`
+      ];
+      if (result.addedContinuations) {
+        parts.push(
+          `${result.addedContinuations} ${result.addedContinuations === 1 ? 'continuation' : 'continuations'}`
+        );
+      }
       setNotice({
         tone: 'ok',
         message: added
-          ? `Imported ${result.addedNotes} ${result.addedNotes === 1 ? 'note' : 'notes'} and ${result.addedConversations} ${
-              result.addedConversations === 1 ? 'conversation' : 'conversations'
-            }.`
+          ? `Imported ${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}.`
           : 'Nothing new to import — those notes and conversations are already here.'
       });
     } catch (error) {
@@ -88,10 +96,12 @@ export function SettingsPage() {
       setNotice({ tone: 'ok', message: 'All notes were removed from this browser.' });
     } else if (danger === 'chats') {
       conversationsStore.clear();
-      setNotice({ tone: 'ok', message: 'All saved conversations were removed from this browser.' });
+      continuationsStore.clear();
+      setNotice({ tone: 'ok', message: 'All saved conversations and continuations were removed from this browser.' });
     } else if (danger === 'all') {
       notesStore.clear();
       conversationsStore.clear();
+      continuationsStore.clear();
       forgetKey();
       update(DEFAULT_SETTINGS);
       setNotice({

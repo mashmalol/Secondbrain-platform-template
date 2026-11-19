@@ -216,6 +216,21 @@ export interface Conversation {
   sessionId?: string;
 }
 
+export interface ContinuationTurn {
+  id: string;
+  role: Role;
+  content: string;
+  createdAt: string;
+  model?: string;
+  error?: string;
+}
+
+export interface Continuation {
+  sessionId: string;
+  turns: ContinuationTurn[];
+  updatedAt: string;
+}
+
 export interface Note {
   id: string;
   title: string;

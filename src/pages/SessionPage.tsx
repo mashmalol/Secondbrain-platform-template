@@ -15,6 +15,7 @@ import {
   SparklesIcon,
   Tick02Icon
 } from '@hugeicons/core-free-icons';
+import { ContinueChat } from '../components/ContinueChat';
 import { Markdown } from '../components/Markdown';
 import { CopyButton, EmptyState, LoadingBlock } from '../components/ui/Bits';
 import { useAsync, useSessions } from '../hooks/useAsync';
@@ -423,6 +424,8 @@ export function SessionPage() {
           }
         />
       )}
+
+      <ContinueChat key={detail.id} session={detail} />
 
       <div className="reader-foot">
         {newer ? (

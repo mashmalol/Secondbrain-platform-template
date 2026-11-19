@@ -97,7 +97,7 @@ public/brain/
 | `/` | Galaxy hero, archive stats, activity chart, recent sessions, recurring themes |
 | `/archive` | Timeline tree by year/month, provider filter, filterable session list, media/branch indicators |
 | `/dots` | Constellation: every chat as a dot, connected to the chats it shares language with; hover for neighbours, pan/zoom, search, provider filter |
-| `/session/:id?m=` | Full reader: markdown, code copy, collapsible reasoning, tool traces, attachments, model label, in-session filter, save-to-note, deep-link flash |
+| `/session/:id?m=` | Full reader: markdown, code copy, collapsible reasoning, tool traces, attachments, model label, in-session filter, save-to-note, deep-link flash, and a composer that continues the chat in place |
 | `/search?q=` | Full-text search with role/provider/reasoning/date filters, highlighted snippets, grouped by session |
 | `/brain` | Ask-your-archive chat with streaming, tool activity, citations, a sources rail, and persisted conversations |
 | `/notes`, `/notes/:id` | Markdown notes with tags, autosave, source-message links, delete confirmation |
@@ -132,6 +132,20 @@ server may need CORS enabled.
 No key is required to use the app. Without one, `/brain` still retrieves the strongest
 passages and returns an extractive answer with citations. Add a key for a synthesized,
 streamed response.
+
+### Continuing a chat
+
+The session reader ends with a composer that picks the conversation up where the export
+stopped, without leaving the reader. With a key connected, Send sends the last messages
+of that session (up to 60 messages / 24,000 characters) as the prompt, followed by any
+turns you have already added, and streams the model's reply as the next assistant turn.
+The reply is told to match the original tone and length and to say when the answer
+depends on something outside the transcript.
+
+Continuation turns live in `localStorage` under `secondmash.continuations.v1`, are
+included in backups, and are cleared by **Danger zone → Erase everything** (or the chats
+erase action). They are kept separately from the read-only export. **Open in Ask** still
+jumps to `/brain?session=<id>` when you want to search the whole archive instead.
 
 ---
 
@@ -191,16 +205,18 @@ exports always draw the same map.
 ## Privacy
 
 - The archive lives in `public/brain/`, generated from your export.
-- Notes (`secondmash.notes.v1`) and conversations (`secondmash.conversations.v1`) are in
-  `localStorage`.
+- Notes (`secondmash.notes.v1`), conversations (`secondmash.conversations.v1`), and
+  chat continuations (`secondmash.continuations.v1`) are in `localStorage`.
 - Settings (`secondmash.settings.v1`) and an optionally remembered key
   (`secondmash.api-key`) are in `localStorage`; a session-only key uses
   `secondmash.session-key` in `sessionStorage`.
-- A question sent to a model includes the retrieved passages, so those excerpts leave the
-  browser and go to the provider you chose. Nothing else does.
-- **Export notes & chats** downloads a JSON backup containing notes and conversations
-  only — not the API key or settings.
-- **Danger zone → Erase everything** clears notes, conversations, the key, and settings.
+- A question sent to a model includes the retrieved passages or the recent turns of the
+  reader you are continuing, so those excerpts leave the browser and go to the provider
+  you chose. Nothing else does.
+- **Export notes & chats** downloads a JSON backup containing notes, conversations, and
+  continuations — not the API key or settings.
+- **Danger zone → Erase everything** clears notes, conversations, continuations, the key,
+  and settings.
 
 The original `chat_sessions/`, `open ai chat/`, `chat_session_index.json`, `manifest.json`,
 `user.json`, and `ui prompts/` are never written to.

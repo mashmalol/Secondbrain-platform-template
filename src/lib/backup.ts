@@ -1,4 +1,5 @@
-import type { ChatTurn, Conversation, Note } from '../types/brain';
+import type { ChatTurn, Continuation, Conversation, Note } from '../types/brain';
+import { continuationsStore } from './continuations';
 import { conversationsStore } from './conversations';
 import { notesStore } from './notes';
 
@@ -11,6 +12,7 @@ export interface Backup {
   exportedAt: string;
   notes: Note[];
   conversations: Conversation[];
+  continuations?: Continuation[];
 }
 
 export const createBackup = (): Backup => ({
@@ -18,7 +20,8 @@ export const createBackup = (): Backup => ({
   version: VERSION,
   exportedAt: new Date().toISOString(),
   notes: notesStore.all(),
-  conversations: conversationsStore.all()
+  conversations: conversationsStore.all(),
+  continuations: continuationsStore.all()
 });
 
 export const backupFilename = () => {
@@ -69,5 +72,14 @@ export const importBackup = async (file: File) => {
 
   const addedNotes = notesStore.importMany(notes);
   const addedConversations = conversationsStore.importMany(conversations);
-  return { addedNotes, addedConversations, skippedNotes: notes.length - addedNotes, skippedConversations: conversations.length - addedConversations };
+  const addedContinuations = Array.isArray(backup.continuations)
+    ? continuationsStore.importMany(backup.continuations)
+    : 0;
+  return {
+    addedNotes,
+    addedConversations,
+    addedContinuations,
+    skippedNotes: notes.length - addedNotes,
+    skippedConversations: conversations.length - addedConversations
+  };
 };
