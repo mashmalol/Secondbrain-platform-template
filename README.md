@@ -14,6 +14,26 @@ the branding, storage namespace, export paths, and sample data are all easy to s
 
 ---
 
+## Screenshots
+
+![Dashboard — archive stats, activity, and recent sessions](docs/screenshots/dashboard.jpg)
+
+| Archive | Search |
+|---|---|
+| ![Archive timeline with provider filters and session list](docs/screenshots/archive.jpg) | ![Full-text search with highlighted snippets grouped by session](docs/screenshots/search.jpg) |
+
+| Session reader | Ask your archive |
+|---|---|
+| ![Session reader with reasoning blocks and message actions](docs/screenshots/session.jpg) | ![Ask-your-archive demo answer with numbered citations and a sources rail](docs/screenshots/brain.jpg) |
+
+![Constellation — every chat as a star, joined to the chats it shares topics with](docs/screenshots/dots.jpg)
+
+*Dots — chat colour is the provider, line brightness is topic similarity, and the layout
+is generated at build time. The screenshots above use the bundled synthetic sample
+archive, not a real export.*
+
+---
+
 ## Quick start
 
 ```bash
