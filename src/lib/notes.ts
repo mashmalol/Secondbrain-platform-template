@@ -2,8 +2,9 @@ import { useSyncExternalStore } from 'react';
 import type { Note } from '../types/brain';
 import { local, readJson, writeJson } from './storage';
 import { uid } from './format';
+import { STORAGE_PREFIX } from './config';
 
-const NOTES_KEY = 'secondmash.notes.v1';
+const NOTES_KEY = `${STORAGE_PREFIX}.notes.v1`;
 const MAX_NOTES = 400;
 
 type Listener = () => void;

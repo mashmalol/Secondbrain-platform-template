@@ -2,12 +2,11 @@ node_modules
 dist
 public/brain
 
-# Local export folders and personal archive metadata — never published
-chat_sessions/
-open ai chat/
-chat_session_index.json
-manifest.json
-user.json
+# Your personal export and generated data — never publish
+data/*
+!data/README.md
+!data/sample/
+!data/sample/**
 
 *.local
 *.tsbuildinfo

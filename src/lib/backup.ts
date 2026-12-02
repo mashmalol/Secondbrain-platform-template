@@ -2,8 +2,9 @@ import type { ChatTurn, Continuation, Conversation, Note } from '../types/brain'
 import { continuationsStore } from './continuations';
 import { conversationsStore } from './conversations';
 import { notesStore } from './notes';
+import { APP_NAME, BACKUP_APP, STORAGE_PREFIX } from './config';
 
-const APP = 'secondmash';
+const APP = BACKUP_APP;
 const VERSION = 1;
 
 export interface Backup {
@@ -26,7 +27,7 @@ export const createBackup = (): Backup => ({
 
 export const backupFilename = () => {
   const date = new Date().toISOString().slice(0, 10);
-  return `secondmash-backup-${date}.json`;
+  return `${STORAGE_PREFIX}-backup-${date}.json`;
 };
 
 export const downloadBackup = () => {
@@ -57,7 +58,7 @@ export const importBackup = async (file: File) => {
   }
   const backup = parsed as Partial<Backup>;
   if (!backup || backup.app !== APP || !Array.isArray(backup.notes) || !Array.isArray(backup.conversations)) {
-    throw new Error('That does not look like a Secondmash backup.');
+    throw new Error(`That does not look like a ${APP_NAME} backup.`);
   }
 
   const notes = backup.notes.filter(

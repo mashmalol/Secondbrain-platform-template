@@ -21,6 +21,7 @@ import { useMeta, useSessions } from '../hooks/useAsync';
 import { useSettings } from '../hooks/useSettings';
 import { brainSearch } from '../lib/search';
 import { compactNumber, formatDate, formatShortMonth, formatNumber } from '../lib/format';
+import { APP_NAME } from '../lib/config';
 
 export function DashboardPage() {
   const meta = useMeta();
@@ -249,7 +250,7 @@ export function DashboardPage() {
           <div className="hero__inner">
             <span className="hero__eyebrow">
               <HugeiconsIcon icon={SparklesIcon} size={13} strokeWidth={2} />
-              Second brain · {formatNumber(data.totals.sessions)} sessions
+              {APP_NAME} · {formatNumber(data.totals.sessions)} sessions
             </span>
             <h1 className="hero__title">
               Everything you’ve asked,
@@ -340,9 +341,9 @@ export function DashboardPage() {
         <div className="callout">
           <HugeiconsIcon icon={FlashIcon} size={15} strokeWidth={2} />
           <span>
-            Everything is computed in your browser from the static export. The original files in{' '}
-            <span className="mono">chat_sessions/</span> and <span className="mono">open ai chat/</span> stay untouched;
-            notes and chats are stored locally.
+            Everything is computed in your browser from the static build in <span className="mono">public/brain/</span>.
+            Your original export under <span className="mono">data/</span> stays untouched; notes and chats are stored
+            locally.
           </span>
         </div>
       </div>

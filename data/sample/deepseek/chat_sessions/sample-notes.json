@@ -1,0 +1,135 @@
+{
+  "id": "sample-notes",
+  "title": "Designing a personal note system",
+  "pinned": false,
+  "current_message_id": 6,
+  "inserted_at": "2025-11-02T09:12:00.000Z",
+  "updated_at": "2025-11-02T09:41:00.000Z",
+  "messages": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-02T09:12:05.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "I keep saving links and notes but never find them again. What is a simple note system that survives real life?"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 420,
+      "inserted_at": "2025-11-02T09:12:06.000Z",
+      "fragments": [
+        {
+          "type": "THINK",
+          "content": "The user does not need a complex productivity stack. They need a capture habit, a small number of stable locations, and a review loop. Keep the answer concrete and low-maintenance.",
+          "elapsed_secs": 4.2
+        },
+        {
+          "type": "RESPONSE",
+          "content": "The system should be smaller than your ambition. Three habits are enough:\n\n1. **Capture in one inbox.** One folder, one app, one place. Do not sort while capturing.\n2. **Give each note one idea.** A note earns its place when it makes a claim you could reuse, not when it merely stores a link.\n3. **Review once a week.** Open the inbox, delete what no longer matters, and move the rest next to related notes.\n\nEverything else — tags, folders, graphs — is optional decoration. If a note cannot be found by searching two or three words from its title, rename it until it can."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "parent_id": 2,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": true,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-02T09:24:10.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "How do I decide what deserves its own note?"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "parent_id": 3,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": true,
+      "accumulated_token_usage": 610,
+      "inserted_at": "2025-11-02T09:24:11.000Z",
+      "fragments": [
+        {
+          "type": "THINK",
+          "content": "A useful test: would I want to find this again when working on something else? If yes, it deserves a note. If it only matters in the current conversation, it belongs in the conversation, not the archive.",
+          "elapsed_secs": 3.1
+        },
+        {
+          "type": "TOOL_SEARCH",
+          "status": "FINISHED",
+          "queries": ["atomic notes one idea per note", "zettelkasten note writing principle"],
+          "results": [
+            {
+              "title": "Evergreen notes should be atomic",
+              "url": "https://notes.andymatuschak.org/Evergreen_notes_should_be_atomic",
+              "site_name": "Andy Matuschak",
+              "snippet": "One note should capture one idea, so it can be linked and reused independently."
+            },
+            {
+              "title": "The principle of atomicity",
+              "url": "https://zettelkasten.de/atomicity/",
+              "site_name": "Zettelkasten.de",
+              "snippet": "Atomicity keeps notes small enough to recombine and specific enough to stay useful."
+            }
+          ]
+        },
+        {
+          "type": "RESPONSE",
+          "content": "Use one question: **would I want to find this while working on something else?**\n\nIf yes, give it its own note. If it only makes sense inside this conversation, leave it here. A note should hold one idea you can reuse — a decision, an argument, a recipe, a definition, a snippet with context.\n\nA quick sorting rule:\n\n- **Source material** (a link, a quote, a PDF) → capture with one sentence about why it matters.\n- **Your thinking** (a conclusion, a connection, a disagreement) → its own note.\n- **Logistics** (a date, a receipt, an address) → not a knowledge note; put it where you will act on it.\n\nIf you are unsure, write the note. Merging two notes later is cheap; reconstructing a lost thought is not."
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "parent_id": 4,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-02T09:36:44.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "What should I do with old notes that no longer fit?"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "parent_id": 5,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 380,
+      "inserted_at": "2025-11-02T09:36:45.000Z",
+      "fragments": [
+        {
+          "type": "RESPONSE",
+          "content": "Do not preserve them out of guilt. Run a short triage:\n\n1. **Still true and useful?** Keep it, and rewrite the title so the idea is obvious.\n2. **True but out of date?** Keep the lesson, delete the stale details, and add a date.\n3. **Neither?** Archive the whole folder, out of sight. Delete it in a year if you have not opened it.\n\nA second brain is a working library, not a museum. The goal is not to keep everything — it is to make the next useful thought easier to find."
+        }
+      ]
+    }
+  ]
+}

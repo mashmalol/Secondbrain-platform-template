@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
  * build-brain.mjs
- * Turns the DeepSeek chat export in this folder into normalized static data
- * for the app. Raw export files are only read, never modified.
+ * Turns a DeepSeek and/or ChatGPT export into normalized static data for the
+ * app. Export locations come from brain.config.json or BRAIN_* env vars; when
+ * neither exists, the bundled data/sample archive is used. Raw export files are
+ * only read, never modified.
  *
  * Outputs (all under public/brain):
  *   meta.json            aggregate stats, date range, top terms
@@ -11,14 +13,18 @@
  *   chunks.json          retrieval corpus (text + thinking chunks)
  *   files/<id>/<file>    copied attachments
  */
-import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { copyFile, mkdir, open, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const SESSIONS_DIR = path.join(ROOT, 'chat_sessions');
-const CHATGPT_DIR = path.join(ROOT, 'open ai chat');
-const OUT = path.join(ROOT, 'public', 'brain');
+
+// Resolved in main() from brain.config.json (or BRAIN_* env vars). The bundled
+// sample is used only when no real export is present, so a fresh clone runs.
+let DEEPSEEK_DIR = path.join(ROOT, 'data', 'deepseek');
+let CHATGPT_DIR = path.join(ROOT, 'data', 'chatgpt');
+let OUT = path.join(ROOT, 'public', 'brain');
+let usingSampleData = false;
 
 const CHUNK_SIZE = 1400;
 const MIN_TAIL = 240;
@@ -28,6 +34,93 @@ const MAX_TOOL_RESULTS = 6;
 const DEEPSEEK_SOURCE = 'deepseek';
 const CHATGPT_SOURCE = 'chatgpt';
 const SOURCE_NAMES = { deepseek: 'DeepSeek', chatgpt: 'ChatGPT' };
+
+const resolveInside = value => path.resolve(ROOT, value);
+
+/** Resolve export locations, falling back to the bundled sample. */
+async function resolveDataDirs() {
+  let config = {};
+  try {
+    config = JSON.parse(await readFile(path.join(ROOT, 'brain.config.json'), 'utf8'));
+  } catch {
+    config = {};
+  }
+
+  OUT = resolveInside(process.env.BRAIN_OUT || config.outDir || 'public/brain');
+  DEEPSEEK_DIR = resolveInside(
+    process.env.BRAIN_DEEPSEEK_DIR || config.deepseekDir || 'data/deepseek'
+  );
+  CHATGPT_DIR = resolveInside(process.env.BRAIN_CHATGPT_DIR || config.chatgptDir || 'data/chatgpt');
+
+  const hasDeepseek =
+    existsSync(path.join(DEEPSEEK_DIR, 'chat_session_index.json')) ||
+    existsSync(path.join(DEEPSEEK_DIR, 'chat_sessions'));
+  const chatgptNames = existsSync(CHATGPT_DIR)
+    ? await readdir(CHATGPT_DIR).catch(() => [])
+    : [];
+  const hasChatgpt = chatgptNames.some(name => /^conversations-\d+\.json$/.test(name));
+
+  if (hasDeepseek || hasChatgpt) {
+    usingSampleData = false;
+    return;
+  }
+
+  const sampleDeepseek = path.join(ROOT, 'data', 'sample', 'deepseek');
+  const sampleChatgpt = path.join(ROOT, 'data', 'sample', 'chatgpt');
+  if (existsSync(sampleDeepseek) || existsSync(sampleChatgpt)) {
+    DEEPSEEK_DIR = sampleDeepseek;
+    CHATGPT_DIR = sampleChatgpt;
+    usingSampleData = true;
+  }
+}
+
+/** Read the DeepSeek-style export: index, metadata and session files. */
+async function readDeepseekExport() {
+  let index = [];
+  let manifest = null;
+  let user = null;
+
+  try {
+    const parsed = JSON.parse(
+      await readFile(path.join(DEEPSEEK_DIR, 'chat_session_index.json'), 'utf8')
+    );
+    if (Array.isArray(parsed)) index = parsed;
+  } catch {
+    // Index is optional; session files still make a valid export.
+  }
+  try {
+    manifest = JSON.parse(await readFile(path.join(DEEPSEEK_DIR, 'manifest.json'), 'utf8'));
+  } catch {
+    manifest = null;
+  }
+  try {
+    user = JSON.parse(await readFile(path.join(DEEPSEEK_DIR, 'user.json'), 'utf8'));
+  } catch {
+    user = null;
+  }
+
+  let files = [];
+  try {
+    files = (await readdir(path.join(DEEPSEEK_DIR, 'chat_sessions')))
+      .filter(name => name.endsWith('.json'))
+      .sort();
+  } catch {
+    files = [];
+  }
+
+  return { index, manifest, user, files, present: files.length > 0 };
+}
+
+/** Resolve an attachment path recorded by either export format. */
+function resolveAttachmentPath(source) {
+  if (path.isAbsolute(source)) return source;
+  const candidates = [
+    path.resolve(DEEPSEEK_DIR, source),
+    path.resolve(DEEPSEEK_DIR, 'chat_sessions', source),
+    path.resolve(ROOT, source)
+  ];
+  return candidates.find(candidate => existsSync(candidate)) ?? candidates[0];
+}
 
 const STOPWORDS = new Set(
   `a about above after again against all am an and any are aren't as at be because been before being below between both but by can't cannot could couldn't did didn't do does doesn't doing don't down during each few for from further had hadn't has hasn't have haven't having he he'd he'll he's her here here's hers herself him himself his how how's i i'd i'll i'm i've if in into is isn't it it's its itself let's me more most mustn't my myself no nor not of off on once only or other ought our ours ourselves out over own same shan't she she'd she'll she's should shouldn't so some such than that that's the their theirs them themselves then there there's these they they'd they'll they're they've this those through to too under until up very was wasn't we we'd we'll we're we've were weren't what what's when when's where where's which while who who's whom why why's with won't would wouldn't you you'd you'll you're you've your yours yourself yourselves
@@ -271,7 +364,7 @@ function normalizeMessage(message) {
 }
 
 /* ------------------------------------------------------------------ *
- * ChatGPT export ("open ai chat/")
+ * ChatGPT export ("data/chatgpt")
  * ------------------------------------------------------------------ */
 
 const IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'avif', 'heic']);
@@ -386,7 +479,7 @@ async function chatGptAttachment(entry, library) {
     isImage: mime ? mime.startsWith('image/') : IMAGE_EXTENSIONS.has(ext),
     width: entry.width ?? null,
     height: entry.height ?? null,
-    source: info ? path.join('open ai chat', `${id}.dat`) : null,
+    source: info ? localPath : null,
     url: null,
     copyName: name,
     missing: !info
@@ -566,6 +659,9 @@ function mulberry32(seed) {
  */
 function buildConstellation(sessions, vectors) {
   const count = sessions.length;
+  if (!count) {
+    return { generatedAt: new Date().toISOString(), nodes: [], links: [], crossProvider: 0 };
+  }
   const docFreq = new Map();
   for (const vector of vectors.values()) {
     for (const term of vector.keys()) docFreq.set(term, (docFreq.get(term) ?? 0) + 1);
@@ -791,20 +887,22 @@ function buildConstellation(sessions, vectors) {
 
 async function main() {
   const started = Date.now();
-  let manifest = null;
-  try {
-    manifest = JSON.parse(await readFile(path.join(ROOT, 'manifest.json'), 'utf8'));
-  } catch {
-    manifest = null;
-  }
-  const index = JSON.parse(await readFile(path.join(ROOT, 'chat_session_index.json'), 'utf8'));
-  const userRaw = await readFile(path.join(ROOT, 'user.json'), 'utf8').catch(() => null);
-  const user = userRaw ? JSON.parse(userRaw) : null;
-  const profile = user?.oauth_profiles?.[0]?.profile_json
-    ? JSON.parse(user.oauth_profiles[0].profile_json)
-    : null;
+  await resolveDataDirs();
 
-  const files = (await readdir(SESSIONS_DIR)).filter(name => name.endsWith('.json'));
+  const deepseek = await readDeepseekExport();
+  const manifest = deepseek.manifest;
+  const index = deepseek.index;
+  const user = deepseek.user;
+  let profile = null;
+  try {
+    profile = user?.oauth_profiles?.[0]?.profile_json
+      ? JSON.parse(user.oauth_profiles[0].profile_json)
+      : null;
+  } catch {
+    profile = null;
+  }
+
+  const files = deepseek.files;
   const byId = new Map(index.map(entry => [entry.id, entry]));
 
   await rm(OUT, { recursive: true, force: true });
@@ -885,7 +983,7 @@ async function main() {
           delete fileEntry.copyName;
           continue;
         }
-        const sourcePath = path.join(ROOT, fileEntry.source);
+        const sourcePath = resolveAttachmentPath(fileEntry.source);
         const originalName = fileEntry.copyName ?? path.basename(fileEntry.source);
         const destinationDir = path.join(OUT, 'files', id);
         const destinationPath = path.join(destinationDir, originalName);
@@ -1000,7 +1098,9 @@ async function main() {
 
   // ---------- DeepSeek export ----------
   for (const file of files) {
-    const raw = JSON.parse(await readFile(path.join(SESSIONS_DIR, file), 'utf8'));
+    const raw = JSON.parse(
+      await readFile(path.join(DEEPSEEK_DIR, 'chat_sessions', file), 'utf8')
+    );
     const meta = byId.get(raw.id) ?? {};
     const messages = [];
 
@@ -1077,11 +1177,13 @@ async function main() {
     chunks: chunks.length
   };
   const problems = [];
-  if (integrity.indexSessions !== integrity.exportedSessions) {
-    problems.push(`DeepSeek session count ${deepseekSessions.length} != index ${index.length}`);
-  }
-  if (integrity.indexMessages !== integrity.exportedMessages) {
-    problems.push(`DeepSeek message count ${deepseekMessages} != index ${indexedCount}`);
+  if (deepseek.present) {
+    if (index.length && integrity.indexSessions !== integrity.exportedSessions) {
+      problems.push(`DeepSeek session count ${deepseekSessions.length} != index ${index.length}`);
+    }
+    if (index.length && integrity.indexMessages !== integrity.exportedMessages) {
+      problems.push(`DeepSeek message count ${deepseekMessages} != index ${indexedCount}`);
+    }
   }
   if (chatgpt.present && integrity.chatgptSessions !== integrity.chatgptConversations) {
     problems.push(
@@ -1143,8 +1245,15 @@ async function main() {
   const kb = value => `${(value / 1024).toFixed(1)} KB`;
   const mb = value => `${(value / 1024 / 1024).toFixed(2)} MB`;
 
-  console.log('\nSecondmash brain build');
-  console.log('─────────────────────');
+  console.log('\nSecond Brain build');
+  console.log('─────────────────');
+  console.log(
+    `data          ${
+      usingSampleData
+        ? 'sample (no export found — see data/README.md)'
+        : `${path.relative(ROOT, DEEPSEEK_DIR)} + ${path.relative(ROOT, CHATGPT_DIR)}`
+    }`
+  );
   for (const source of [...perSource.values()].filter(item => item.sessions > 0)) {
     console.log(
       `${source.name.padEnd(13)} ${String(source.sessions).padStart(4)} sessions, ${String(source.messages).padStart(5)} messages, ${String(source.chunks).padStart(6)} chunks`
@@ -1161,7 +1270,13 @@ async function main() {
   console.log(`sessions.json ${kb(sizes['sessions.json'])}   meta.json ${kb(sizes['meta.json'])}`);
   console.log(`integrity     ${problems.length ? `FAIL: ${problems.join('; ')}` : 'OK'}`);
   if (!chatgpt.present) {
-    console.log('chatgpt       no "open ai chat" export found — DeepSeek only');
+    console.log('chatgpt       no conversations-*.json found — continuing without it');
+  }
+  if (!deepseek.present) {
+    console.log('deepseek      no session files found — continuing without it');
+  }
+  if (!sessions.length) {
+    console.log('no data       add an export to data/ or point brain.config.json at one');
   }
   if (unknownFragments.size) {
     console.log(`unknown types ${[...unknownFragments.entries()].map(([k, v]) => `${k}:${v}`).join(', ')}`);

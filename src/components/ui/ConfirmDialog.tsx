@@ -44,7 +44,7 @@ export function ConfirmDialog({
       }
     >
       <p className="hint">
-        This only changes local data in this browser. Your original DeepSeek export is never modified.
+        This only changes local data in this browser. Your original export is never modified.
       </p>
     </Modal>
   );

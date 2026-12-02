@@ -1,0 +1,79 @@
+{
+  "id": "sample-review",
+  "title": "A weekly review that actually happens",
+  "pinned": false,
+  "current_message_id": 4,
+  "inserted_at": "2025-11-09T17:05:00.000Z",
+  "updated_at": "2025-11-09T17:22:00.000Z",
+  "messages": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-09T17:05:03.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "My weekly reviews keep turning into hour-long planning sessions. How do I make one that takes 20 minutes?"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 510,
+      "inserted_at": "2025-11-09T17:05:04.000Z",
+      "fragments": [
+        {
+          "type": "THINK",
+          "content": "The review expands because it tries to do planning, reflection, and project management at once. Split those jobs. A 20-minute review should close loops from the past week, choose a few priorities, and stop.",
+          "elapsed_secs": 5.4
+        },
+        {
+          "type": "RESPONSE",
+          "content": "Give the review a hard container and a short agenda:\n\n- **5 min — clear the inbox.** Process captured notes and tasks until the inbox is empty or time is up.\n- **5 min — close loops.** What did you finish? What is stuck? Write one sentence for each open loop.\n- **7 min — choose the week.** Pick three outcomes, not a full schedule.\n- **3 min — write the headline.** One sentence: what would make this week feel well spent?\n\nPut a timer on the table. When it rings, stop. Planning beyond the three outcomes is a separate task, not part of the review."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "parent_id": 2,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-09T17:18:20.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "What if I miss a week?"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "parent_id": 3,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 260,
+      "inserted_at": "2025-11-09T17:18:21.000Z",
+      "fragments": [
+        {
+          "type": "RESPONSE",
+          "content": "Skip the missed week entirely and run the next review on schedule. A review is a reset, not a debt. If you miss two in a row, shorten the next one to ten minutes and only answer two questions: *what is stuck?* and *what is the next step?*\n\nThe habit survives by staying small enough to restart."
+        }
+      ]
+    }
+  ]
+}

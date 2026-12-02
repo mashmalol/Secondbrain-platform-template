@@ -11,6 +11,7 @@ import { NotesPage } from './pages/NotesPage';
 import { SearchPage } from './pages/SearchPage';
 import { SessionPage } from './pages/SessionPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { APP_NAME } from './lib/config';
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -20,7 +21,7 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('Secondmash crashed', error, info.componentStack);
+    console.error(`${APP_NAME} crashed`, error, info.componentStack);
   }
 
   render() {

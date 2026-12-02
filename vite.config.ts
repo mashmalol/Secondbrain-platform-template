@@ -7,8 +7,8 @@ export default defineConfig({
     port: 5173,
     host: true,
     watch: {
-      // Raw exports are read-only build inputs, not app sources.
-      ignored: ['**/open ai chat/**', '**/chat_sessions/**', '**/public/brain/**']
+      // Personal exports are read-only build inputs, not app sources.
+      ignored: ['**/data/**', '**/public/brain/**']
     }
   },
   build: {

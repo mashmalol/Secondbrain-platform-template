@@ -1,0 +1,5 @@
+{
+  "deepseekDir": "data/deepseek",
+  "chatgptDir": "data/chatgpt",
+  "outDir": "public/brain"
+}

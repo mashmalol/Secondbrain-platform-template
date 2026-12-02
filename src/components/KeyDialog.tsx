@@ -3,6 +3,7 @@ import { Key01Icon } from '@hugeicons/core-free-icons';
 import { useSettings } from '../hooks/useSettings';
 import { Modal } from './ui/Modal';
 import { ProviderForm } from './ProviderForm';
+import { APP_NAME } from '../lib/config';
 
 export function KeyDialog() {
   const { keyDialog, closeKeyDialog } = useSettings();
@@ -12,7 +13,7 @@ export function KeyDialog() {
       open={keyDialog.open}
       onClose={closeKeyDialog}
       title="Connect a model"
-      description="Secondmash is static and local-first. Connect OpenRouter, pick a model, and paste your key."
+      description={`${APP_NAME} is static and local-first. Connect OpenRouter, pick a model, and paste your key.`}
       wide
     >
       {keyDialog.reason ? (

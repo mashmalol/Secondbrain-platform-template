@@ -492,9 +492,7 @@ export function ConstellationPage() {
           <h1 className="page-title">Every chat, connected.</h1>
           <p className="page-sub">
             {formatNumber(scene.nodes.length)} chats placed by what they are about, joined by{' '}
-            {formatNumber(scene.links.length)} lines of shared language —{' '}
-            {formatNumber(scene.crossProvider)} of them across DeepSeek and ChatGPT. Brighter lines mean closer
-            subjects.
+            {formatNumber(scene.links.length)} lines of shared language. Brighter lines mean closer subjects.
           </p>
         </div>
         <div className="page-actions">

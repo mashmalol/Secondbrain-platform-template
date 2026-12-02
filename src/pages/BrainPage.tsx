@@ -25,6 +25,7 @@ import { useConversations, conversationsStore } from '../lib/conversations';
 import { runBrain } from '../lib/chatEngine';
 import { DEFAULT_EFFORTS, presetFor } from '../lib/settings';
 import { formatDate, formatMonth, stripMarkdown, timeOf, truncate, uid } from '../lib/format';
+import { APP_NAME } from '../lib/config';
 import type { ChatSource, ChatTurn, Effort, SessionMeta } from '../types/brain';
 
 const COMMANDS = [
@@ -37,10 +38,10 @@ const COMMANDS = [
 ];
 
 const SUGGESTIONS = [
-  'What was I building in September 2026?',
-  'Give me the arc of my design system work.',
-  'Find the persona prompt I wrote for Iran exports.',
-  'What decisions did I make about my portfolio?'
+  'What did I decide about my note-taking system?',
+  'Give me a timeline of the projects I discussed.',
+  'Find the passage where I planned that trip.',
+  'What open questions are still unresolved?'
 ];
 
 const commandQuestion = (raw: string) => {
@@ -350,7 +351,7 @@ export function BrainPage() {
     <div className="shell page chat-page">
       <div className="chat-top">
         <div className="chat-top__title">
-          <h1>Second brain</h1>
+          <h1>{APP_NAME}</h1>
           <span>
             {hasKey ? `${settings.model} · ${settings.effort} effort` : 'Demo mode · quoted passages, no model key'}
           </span>
@@ -495,7 +496,7 @@ export function BrainPage() {
                     </div>
                     <div className="chat-turn__body">
                       <div className="chat-turn__name">
-                        <span>Secondmash</span>
+                        <span>{APP_NAME}</span>
                         <span>{timeOf(turn.createdAt)}</span>
                         {turn.usage?.total ? <span>· {turn.usage.total} tokens</span> : null}
                       </div>

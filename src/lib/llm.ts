@@ -51,6 +51,8 @@ export const normalizeBaseUrl = (baseUrl: string) => {
   return trimmed.replace(/\/chat\/completions$/, '');
 };
 
+import { APP_NAME } from './config';
+
 const endpoint = (baseUrl: string, suffix: string) => {
   const base = normalizeBaseUrl(baseUrl);
   if (!base) return '';
@@ -63,8 +65,8 @@ const headersFor = (config: LlmConfig) => {
     Authorization: `Bearer ${config.apiKey}`
   };
   if (/openrouter\.ai/i.test(config.baseUrl)) {
-    headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://secondmash.local';
-    headers['X-Title'] = 'Secondmash';
+    headers['HTTP-Referer'] = typeof window !== 'undefined' ? window.location.origin : 'https://localhost';
+    headers['X-Title'] = APP_NAME;
   }
   return headers;
 };

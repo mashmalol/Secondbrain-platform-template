@@ -9,6 +9,7 @@ import { loadMeta, loadSession, loadSessions } from './brain';
 import { notesStore } from './notes';
 import { searchBrain } from './search';
 import { formatDate, snippetAround, sourceLabel, stripMarkdown, truncate } from './format';
+import { APP_NAME } from './config';
 import {
   completeChat,
   LlmError,
@@ -115,7 +116,7 @@ const systemPrompt = (options: RunOptions, session: SessionMeta | null, meta: Br
         .map(source => source.name)
         .join(' and ')}`
     : 'the user’s own AI chat history';
-  return `You are Secondmash, the user's private archive assistant. You answer questions about the user's own AI chat history: ${corpus}.
+  return `You are ${APP_NAME}, the user's private archive assistant. You answer questions about the user's own AI chat history: ${corpus}.
 
 Ground rules:
 - Answer from the numbered sources you are given. Cite every factual claim with [n] immediately after it, using only numbers that exist.

@@ -1,0 +1,79 @@
+{
+  "id": "sample-lisbon",
+  "title": "Three quiet days in Lisbon",
+  "pinned": false,
+  "current_message_id": 4,
+  "inserted_at": "2025-11-16T11:30:00.000Z",
+  "updated_at": "2025-11-16T11:48:00.000Z",
+  "messages": [
+    {
+      "id": 1,
+      "parent_id": null,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-16T11:30:02.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "I have three quiet days in Lisbon in December. I want good food, long walks, and as little scheduling as possible. What would you do?"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "parent_id": 1,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 470,
+      "inserted_at": "2025-11-16T11:30:03.000Z",
+      "fragments": [
+        {
+          "type": "THINK",
+          "content": "Three days, low scheduling, December weather. Build each day around one neighbourhood and one meal, not a checklist. Mention indoor options in case it rains.",
+          "elapsed_secs": 4.6
+        },
+        {
+          "type": "RESPONSE",
+          "content": "Keep one anchor per day and let the rest happen on foot.\n\n**Day 1 — Alfama and the river.** Walk up through the narrow streets in the morning, stop for coffee and a pastel de nata, then follow the water toward Santa Apolónia. Eat somewhere small and busy for lunch. In the afternoon, sit in a miradouro with a book.\n\n**Day 2 — Príncipe Real and Bairro Alto.** Browse the shops around Príncipe Real, walk down through Bairro Alto, and end near Chiado. Book one dinner you actually care about; keep the rest spontaneous.\n\n**Day 3 — Belém, slowly.** Go early for the river walk, see the monastery if the line is short, and spend the afternoon in the tropical garden. Take the train back instead of rushing.\n\nBuild in one completely empty evening. That is usually the one you remember."
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "parent_id": 2,
+      "role": "USER",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 0,
+      "inserted_at": "2025-11-16T11:44:12.000Z",
+      "fragments": [
+        {
+          "type": "REQUEST",
+          "content": "Any rainy-day backup?"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "parent_id": 3,
+      "role": "ASSISTANT",
+      "status": "FINISHED",
+      "thinking_enabled": true,
+      "search_enabled": false,
+      "accumulated_token_usage": 300,
+      "inserted_at": "2025-11-16T11:44:13.000Z",
+      "fragments": [
+        {
+          "type": "RESPONSE",
+          "content": "Swap the long walk for two indoor stops: the Gulbenkian Museum in the morning and the tile collection at the National Museum of Azulejo in the afternoon. Both are calm, beautiful in the rain, and close enough to a long lunch.\n\nIf the rain is light, take the ferry to Cacilhas for lunch and come back on the same boat. The crossing is short and the view back at the city is worth getting a little wet."
+        }
+      ]
+    }
+  ]
+}

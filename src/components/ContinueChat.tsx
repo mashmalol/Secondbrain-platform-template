@@ -8,6 +8,7 @@ import { useSettings } from '../hooks/useSettings';
 import { continuationsStore } from '../lib/continuations';
 import { buildContinuationContext, runContinuation } from '../lib/continueChat';
 import { compactNumber, formatDateTime, uid } from '../lib/format';
+import { APP_NAME } from '../lib/config';
 import type { ContinuationTurn, SessionDetail } from '../types/brain';
 
 interface ContinueChatProps {
@@ -173,7 +174,7 @@ export function ContinueChat({ session }: ContinueChatProps) {
               </div>
               <div className="message__body">
                 <div className="message__head">
-                  <span className="message__role">{turn.role === 'user' ? 'You' : 'Secondmash'}</span>
+                  <span className="message__role">{turn.role === 'user' ? 'You' : APP_NAME}</span>
                   <span className="message__time">{formatDateTime(turn.createdAt)}</span>
                   {turn.model ? <span className="chip">{turn.model}</span> : null}
                   {turn.content ? <CopyButton value={turn.content} label="Copy message" /> : null}

@@ -1,5 +1,6 @@
 import type { Effort } from '../types/brain';
 import { local, readJson, session, writeJson } from './storage';
+import { STORAGE_PREFIX } from './config';
 
 export interface ProviderPreset {
   id: string;
@@ -54,9 +55,9 @@ export const DEFAULT_SETTINGS: Settings = {
   showSources: true
 };
 
-const SETTINGS_KEY = 'secondmash.settings.v1';
-const LOCAL_KEY = 'secondmash.api-key';
-const SESSION_KEY = 'secondmash.session-key';
+const SETTINGS_KEY = `${STORAGE_PREFIX}.settings.v1`;
+const LOCAL_KEY = `${STORAGE_PREFIX}.api-key`;
+const SESSION_KEY = `${STORAGE_PREFIX}.session-key`;
 export const KEY_HINT = 'sk-…';
 
 export const loadSettings = (): Settings => {

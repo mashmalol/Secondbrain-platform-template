@@ -355,12 +355,21 @@ export function SettingsPage() {
               <div className="callout" style={{ marginTop: 14 }}>
                 <HugeiconsIcon icon={Shield01Icon} size={15} strokeWidth={2} />
                 <span>
-                  Integrity check: DeepSeek {meta.data.integrity.exportedSessions}/
-                  {meta.data.integrity.indexSessions} sessions and {meta.data.integrity.exportedMessages}/
-                  {meta.data.integrity.indexMessages} messages match the index; ChatGPT{' '}
-                  {meta.data.integrity.chatgptSessions}/{meta.data.integrity.chatgptConversations} conversations
-                  imported. The original <span className="mono">chat_sessions/</span> and{' '}
-                  <span className="mono">open ai chat/</span> files are never modified.
+                  Integrity check:{' '}
+                  {meta.data.integrity.indexSessions || meta.data.integrity.exportedSessions ? (
+                    <>
+                      DeepSeek {meta.data.integrity.exportedSessions}/
+                      {meta.data.integrity.indexSessions} sessions and {meta.data.integrity.exportedMessages}/
+                      {meta.data.integrity.indexMessages} messages.{' '}
+                    </>
+                  ) : null}
+                  {meta.data.integrity.chatgptConversations ? (
+                    <>
+                      ChatGPT {meta.data.integrity.chatgptSessions}/
+                      {meta.data.integrity.chatgptConversations} conversations imported.
+                    </>
+                  ) : null}{' '}
+                  The original export under <span className="mono">data/</span> is never modified.
                 </span>
               </div>
             </>

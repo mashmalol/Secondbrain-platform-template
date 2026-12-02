@@ -1,31 +1,16 @@
-# Secondmash
+# Second Brain
 
-A local-first second brain over your AI chat exports — a DeepSeek export and a
-ChatGPT export. Browse 392 sessions, search 16,895 passages, read the reasoning
-between the prompts and answers, and ask an OpenRouter model questions
-answered **only** from your own history — with citations that jump back to the
-exact message. The **Dots** view draws every chat as a star, joined by lines to
-the chats it shares topics with.
+A local-first, static second-brain template built over your own AI chat exports.
+Browse every conversation, search the whole archive, read the reasoning between the
+prompts and answers, and ask a model questions answered **only** from your history —
+with citations that jump back to the exact message. The **Dots** view turns every chat
+into a star, joined by lines to the chats it shares topics with.
 
 Everything runs in the browser. There is no backend, no telemetry, and no analytics.
 The original export files are read-only inputs and are never modified.
 
----
-
-## Screenshots
-
-![The Dots view: every chat as a star, joined to the chats it shares topics with](docs/screenshots/dots.png)
-
-*Dots — dot colour is the provider, brighter lines mean closer subjects, and the whole
-map is laid out at build time so it never redraws while you explore.*
-
-| Dashboard | Archive |
-|---|---|
-| ![Dashboard with archive stats, activity chart, and recent sessions](docs/screenshots/dashboard.png) | ![Archive timeline tree with provider filters and session list](docs/screenshots/archive.png) |
-
-| Search | Session reader |
-|---|---|
-| ![Full-text search with highlighted snippets grouped by session](docs/screenshots/search.png) | ![Session reader with reasoning blocks and tool traces](docs/screenshots/session.png) |
+Use it as a personal app, or as the starting point for your own second-brain product:
+the branding, storage namespace, export paths, and sample data are all easy to swap.
 
 ---
 
@@ -36,8 +21,9 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-`npm run dev` first runs `scripts/build-brain.mjs`, which turns both exports into static
-JSON under `public/brain/`, then starts Vite.
+A fresh clone runs against the bundled sample in `data/sample/`, so you can explore the
+app before importing anything. `npm run dev` first runs `scripts/build-brain.mjs`, which
+turns the export into static JSON under `public/brain/`, then starts Vite.
 
 Production build and preview:
 
@@ -57,22 +43,44 @@ Node 20+ is recommended (the data pipeline uses modern `fs` APIs).
 
 ---
 
-## What's in the archive
+## Add your own archive
 
-The build validates the DeepSeek export against `chat_session_index.json` and imports
-every `conversations-*.json` shard from the ChatGPT export:
+Put your exports under `data/`:
 
-| | |
-|---|---|
-| Sessions | 392 (151 DeepSeek + 241 ChatGPT) |
-| Messages | 5,100 (2,524 user / 2,576 assistant) |
-| Date range | Feb 1, 2023 → Nov 13, 2026 |
-| Text | ~13.1M characters / ~4.3M tokens |
-| Reasoning blocks | 821 |
-| Tool traces | 464 |
-| Attachments | 46 copied (17 MB) |
-| Retrieval passages | 16,895 |
-| Document refs not shipped in the export | 81 (shown as notices) |
+```
+data/
+├─ deepseek/          # chat_session_index.json + chat_sessions/
+└─ chatgpt/           # conversations-*.json + attachment .dat files
+```
+
+Either source works on its own; both together are merged into one archive. The build
+falls back to `data/sample/` only when it finds no real export. See
+[`data/README.md`](data/README.md) for the exact folder layout and export sources.
+
+Once your files are in place:
+
+```bash
+npm run brain:build
+npm run dev
+```
+
+The build prints an integrity check for each source. If the index and session files
+disagree, it tells you which count is off.
+
+### Configuration
+
+`brain.config.json` controls where the build reads and writes:
+
+```json
+{
+  "deepseekDir": "data/deepseek",
+  "chatgptDir": "data/chatgpt",
+  "outDir": "public/brain"
+}
+```
+
+Relative paths resolve from the repo root; absolute paths are fine. The same values can
+be overridden per run with `BRAIN_DEEPSEEK_DIR`, `BRAIN_CHATGPT_DIR`, and `BRAIN_OUT`.
 
 The pipeline writes:
 
@@ -81,12 +89,13 @@ public/brain/
 ├─ meta.json                # totals, activity by month, top terms, integrity
 ├─ sessions.json            # sidebar metadata for all sessions
 ├─ sessions/<id>.json       # normalized messages, thinking, tools, files
-├─ chunks.json              # retrieval corpus (~16 MB)
+├─ chunks.json              # retrieval corpus
 ├─ constellation.json       # chat-to-chat topic graph + layout (dots view)
 └─ files/<sessionId>/…      # copied attachments
 ```
 
-`public/brain/` and `dist/` are generated and gitignored.
+`public/brain/` and `dist/` are generated and gitignored. Real exports under `data/` are
+gitignored too; only the sample is committed.
 
 ---
 
@@ -138,7 +147,7 @@ turns you have already added, and streams the model's reply as the next assistan
 The reply is told to match the original tone and length and to say when the answer
 depends on something outside the transcript.
 
-Continuation turns live in `localStorage` under `secondmash.continuations.v1`, are
+Continuation turns live in `localStorage` under `secondbrain.continuations.v1`, are
 included in backups, and are cleared by **Danger zone → Erase everything** (or the chats
 erase action). They are kept separately from the read-only export. **Open in Ask** still
 jumps to `/brain?session=<id>` when you want to search the whole archive instead.
@@ -147,15 +156,14 @@ jumps to `/brain?session=<id>` when you want to search the whole archive instead
 
 ## How retrieval works
 
-1. `build-brain.mjs` normalizes both exports. DeepSeek fragments become messages with
+1. `build-brain.mjs` normalizes the exports. DeepSeek fragments become messages with
    thinking and tool traces; ChatGPT conversations follow `current_node` back to the
    root so abandoned branches stay out, and reasoning recaps plus audio transcripts are
-   folded into the messages they belong to. Message text is split into ~1,200-character
-   windows with 150-character overlap, aligned to paragraph/code boundaries. Thinking
-   blocks are indexed separately.
+   folded into the messages they belong to. Message text is split into ~1,400-character
+   windows, aligned to paragraph/code boundaries. Thinking blocks are indexed separately.
 2. `src/workers/search.worker.ts` loads `chunks.json` lazily, builds a document-frequency
    map, and ranks with a BM25-style score plus title boost and recency tiebreak.
-3. Search UI debounces 280 ms and groups deduped passages by session.
+3. Search UI debounces and groups deduped passages by session.
 4. `/brain` retrieves passages for the question, registers them as numbered sources,
    optionally lets the model call tools (`search_history`, `get_session`,
    `list_sessions`, `save_note`), then streams the final answer with `[n]` citations.
@@ -182,30 +190,29 @@ The **Dots** view is generated by `build-brain.mjs` alongside the corpus:
 1. Every session becomes a tf-idf vector built from its title and user prose.
 2. Pairwise cosine similarity above `0.05` becomes a candidate line. The strongest
    lines are kept with a degree cap of five per chat, and any chat left alone is
-   joined to its single closest neighbour — 827 lines across 392 chats, 193 between
-   providers.
+   joined to its single closest neighbour.
 3. A seeded force simulation (420 iterations, `mulberry32(0x5eed)`) positions the
-   chats. The dense middle is then opened up — a gentle radial expansion and a short
-   repulsion-only pass that separates near-overlapping dots — so the lines between
-   chats stay readable.
-4. Coordinates are normalised to `0..1` and `constellation.json` stores only
+   chats. A gentle radial expansion and a short repulsion-only pass then separate
+   near-overlapping dots so the lines stay readable.
+4. Coordinates are normalized to `0..1`, and `constellation.json` stores only
    `{id, x, y, degree}` dots and `{a, b, w}` lines, so the client just draws them —
    no simulation runs in the browser.
 
 Dot colour is the provider, line brightness and weight are similarity, and lines
-between DeepSeek and ChatGPT are white. Nothing is random at runtime: the same
-exports always draw the same map.
+between DeepSeek and ChatGPT are white. Nothing is random at runtime: the same exports
+always draw the same map.
 
 ---
 
 ## Privacy
 
-- The archive lives in `public/brain/`, generated from your export.
-- Notes (`secondmash.notes.v1`), conversations (`secondmash.conversations.v1`), and
-  chat continuations (`secondmash.continuations.v1`) are in `localStorage`.
-- Settings (`secondmash.settings.v1`) and an optionally remembered key
-  (`secondmash.api-key`) are in `localStorage`; a session-only key uses
-  `secondmash.session-key` in `sessionStorage`.
+- Real exports live under `data/` and are gitignored; the build only reads them.
+- The normalized archive is generated into `public/brain/` and is gitignored.
+- Notes (`secondbrain.notes.v1`), conversations (`secondbrain.conversations.v1`), and
+  chat continuations (`secondbrain.continuations.v1`) are in `localStorage`.
+- Settings (`secondbrain.settings.v1`) and an optionally remembered key
+  (`secondbrain.api-key`) are in `localStorage`; a session-only key uses
+  `secondbrain.session-key` in `sessionStorage`.
 - A question sent to a model includes the retrieved passages or the recent turns of the
   reader you are continuing, so those excerpts leave the browser and go to OpenRouter.
   Nothing else does.
@@ -214,17 +221,37 @@ exports always draw the same map.
 - **Danger zone → Erase everything** clears notes, conversations, continuations, the key,
   and settings.
 
-The original `chat_sessions/`, `open ai chat/`, `chat_session_index.json`, `manifest.json`,
-`user.json`, and `ui prompts/` are never written to.
+Never commit a real export or a built `public/brain/` directory. The `.gitignore` is set
+up to prevent both.
+
+---
+
+## Make it yours
+
+- **Branding and storage namespace** — edit `src/lib/config.ts` (`APP_NAME`,
+  `BRAND_LEAD`, `BRAND_ACCENT`, `STORAGE_PREFIX`). Then update the title and description
+  in `index.html`.
+- **Package name** — edit `name` in `package.json`.
+- **Export locations** — edit `brain.config.json` or use the `BRAIN_*` env vars.
+- **Sample archive** — replace `data/sample/` with your own tiny demo dataset, or delete
+  it and rely on a real export.
+- **Visual system** — the design tokens are in `src/styles/tokens.css`; page styles are
+  in `src/styles/pages.css` and `src/styles/layout.css`.
 
 ---
 
 ## Project structure
 
 ```
-scripts/build-brain.mjs             # both exports → normalized static data + integrity report
+scripts/build-brain.mjs             # export → normalized static data + integrity report
+data/
+├─ README.md                        # export layout and privacy notes
+├─ sample/                          # bundled synthetic demo archive
+├─ deepseek/                        # your export (gitignored)
+└─ chatgpt/                         # your export (gitignored)
 src/
 ├─ main.tsx, App.tsx                # entry, providers, HashRouter routes, error boundary
+├─ lib/config.ts                    # template name + storage namespace
 ├─ components/
 │  ├─ reactbits/                    # Galaxy, MagicBento, Dock, BranchedMenu, PromptBar
 │  ├─ layout/                       # AppShell, DockNav
@@ -248,19 +275,27 @@ Pages, S3, or any static server. Because routing is hash-based, no SPA rewrite i
 If you deploy under a subpath, set Vite's `base` in `vite.config.ts`; `brainUrl()` and
 attachment URLs follow `import.meta.env.BASE_URL` automatically.
 
+Do not deploy a build that was generated from an export you do not want to publish: the
+normalized archive in `dist/brain/` contains your message text.
+
 ---
 
 ## Troubleshooting
 
-- **“The archive could not be loaded”** — run `npm run brain:build` and reload; check that
-  `public/brain/meta.json` and `sessions.json` exist.
-- **“The constellation could not be drawn”** — `public/brain/constellation.json` is missing
-  or was generated after the dev server started. Run `npm run brain:build` and restart
-  `npm run dev` so Vite re-reads the public directory.
-- **Search stays on “Indexing…”** — `chunks.json` is ~16 MB. The first search loads it in
-  a worker; later searches are fast. Hard-refresh if the worker crashed.
+- **“The archive could not be loaded”** — run `npm run brain:build` and reload; check
+  that `public/brain/meta.json` and `sessions.json` exist.
+- **Still seeing the sample** — the build did not find a real export. Check the folder
+  names under `data/` (or the paths in `brain.config.json`); the console prints which
+  directories it used.
+- **“The constellation could not be drawn”** — `public/brain/constellation.json` is
+  missing or was generated after the dev server started. Rebuild and restart so Vite
+  re-reads the public directory.
+- **Search stays on “Indexing…”** — the first search loads `chunks.json` in a worker;
+  later searches are fast. Hard-refresh if the worker crashed.
 - **“The browser could not reach the API”** — check the selected model and that
   `openrouter.ai` is reachable from your network.
 - **401/403 from OpenRouter** — the key was rejected; replace it in Settings.
-- **A document file is missing** — 81 document references were not included in the
-  original export. The reader shows a notice instead of a broken attachment.
+- **A document file is missing** — some document references are not included in the
+  export. The reader shows a notice instead of a broken attachment.
+- **Integrity check fails** — the export's index and session files disagree. Re-export
+  or check that every session JSON listed in `chat_session_index.json` is present.

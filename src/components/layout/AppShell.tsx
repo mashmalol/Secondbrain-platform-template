@@ -4,6 +4,7 @@ import { HugeiconsIcon } from '@hugeicons/react';
 import { Search01Icon, Settings02Icon } from '@hugeicons/core-free-icons';
 import { useSettings } from '../../hooks/useSettings';
 import { warmSearch } from '../../lib/search';
+import { APP_NAME, APP_TAGLINE, BRAND_ACCENT, BRAND_LEAD } from '../../lib/config';
 import { KeyDialog } from '../KeyDialog';
 import { DockNav } from './DockNav';
 
@@ -57,12 +58,12 @@ export function AppShell() {
       </a>
       <header className="topbar">
         <div className="topbar__inner">
-          <Link to="/" className="brand" aria-label="Secondmash — local-first home">
+          <Link to="/" className="brand" aria-label={`${APP_NAME} — local-first home`}>
             <span className="brand__mark" aria-hidden="true" />
             <span className="brand__name">
-              second<em>mash</em>
+              {BRAND_LEAD} <em>{BRAND_ACCENT}</em>
             </span>
-            <span className="brand__tag">local-first</span>
+            <span className="brand__tag">{APP_TAGLINE}</span>
           </Link>
           <span className="topbar__spacer" />
           <div className="topbar__actions">

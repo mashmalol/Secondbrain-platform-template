@@ -1,0 +1,153 @@
+[
+  {
+    "conversation_id": "sample-react-effect",
+    "id": "sample-react-effect",
+    "title": "Why does my effect run twice?",
+    "create_time": 1735689600,
+    "update_time": 1735689900,
+    "current_node": "a1",
+    "default_model_slug": "gpt-4o",
+    "is_archived": false,
+    "is_starred": false,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "message": null
+      },
+      "u1": {
+        "id": "u1",
+        "parent": "root",
+        "message": {
+          "id": "u1",
+          "author": {
+            "role": "user",
+            "name": null
+          },
+          "create_time": 1735689601,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Why does my useEffect run twice in development? I am using React 19 with StrictMode."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "a1": {
+        "id": "a1",
+        "parent": "u1",
+        "message": {
+          "id": "a1",
+          "author": {
+            "role": "assistant",
+            "name": null
+          },
+          "create_time": 1735689602,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "StrictMode intentionally mounts each component twice in development so that effects which are not safe to run twice become visible.\n\nThat means your effect is not running twice in production. The double run is a signal to ask two questions:\n\n1. Does the effect clean up after itself? Return a cleanup function that cancels timers, aborts requests, or unsubscribes listeners.\n2. Is the effect doing something that should not be an effect at all? Derived state and event handlers do not belong in `useEffect`.\n\nIf both answers are fine, leave it alone. If the double run breaks something, the fix is usually a proper cleanup or moving the logic out of the effect."
+            ]
+          },
+          "metadata": {
+            "model_slug": "gpt-4o"
+          }
+        }
+      }
+    }
+  },
+  {
+    "conversation_id": "sample-deep-work",
+    "id": "sample-deep-work",
+    "title": "A reading list for deep work",
+    "create_time": 1735776000,
+    "update_time": 1735776600,
+    "current_node": "a1",
+    "default_model_slug": "gpt-4o",
+    "is_archived": false,
+    "is_starred": false,
+    "mapping": {
+      "root": {
+        "id": "root",
+        "parent": null,
+        "message": null
+      },
+      "u1": {
+        "id": "u1",
+        "parent": "root",
+        "message": {
+          "id": "u1",
+          "author": {
+            "role": "user",
+            "name": null
+          },
+          "create_time": 1735776001,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "I want a short reading list about focus and deep work. Three books, not thirty."
+            ]
+          },
+          "metadata": {}
+        }
+      },
+      "t1": {
+        "id": "t1",
+        "parent": "u1",
+        "message": {
+          "id": "t1",
+          "author": {
+            "role": "assistant",
+            "name": null
+          },
+          "create_time": 1735776002,
+          "content": {
+            "content_type": "thoughts",
+            "thoughts": [
+              {
+                "content": "Pick three books with different angles: a practical method, a critique of constant interruption, and a longer reflection on attention. Keep the list short as requested."
+              }
+            ]
+          },
+          "metadata": {
+            "model_slug": "gpt-4o"
+          }
+        }
+      },
+      "a1": {
+        "id": "a1",
+        "parent": "t1",
+        "message": {
+          "id": "a1",
+          "author": {
+            "role": "assistant",
+            "name": null
+          },
+          "create_time": 1735776003,
+          "content": {
+            "content_type": "text",
+            "parts": [
+              "Three is a good number:\n\n1. **Deep Work — Cal Newport.** The practical case for long, undistracted blocks and how to protect them.\n2. **Stolen Focus — Johann Hari.** A wider look at why attention is breaking down, from technology to sleep and environment.\n3. **The Shallows — Nicholas Carr.** The historical and neurological argument that the medium we read on changes how we think.\n\nRead them in that order: method, context, then reflection. If you only have time for one, start with *Deep Work*."
+            ]
+          },
+          "metadata": {
+            "model_slug": "gpt-4o",
+            "search_result_groups": [
+              {
+                "attribution": "Goodreads",
+                "entries": [
+                  {
+                    "title": "Deep Work: Rules for Focused Success in a Distracted World",
+                    "url": "https://www.goodreads.com/book/show/25744928-deep-work",
+                    "snippet": "Cal Newport argues that the ability to focus without distraction is becoming rarer and more valuable."
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

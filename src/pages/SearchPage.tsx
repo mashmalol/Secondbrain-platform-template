@@ -14,7 +14,7 @@ import { brainSearch, searchBrain, warmSearch } from '../lib/search';
 import { formatDate, highlightParts, snippetAround, sourceLabel } from '../lib/format';
 import type { Role, SearchResult, SourceId } from '../types/brain';
 
-const EXAMPLES = ['persona prompt', 'design system', 'export strategy', 'contract terms', 'soda generator'];
+const EXAMPLES = ['note system', 'weekly review', 'reading list', 'project plan', 'travel plan'];
 type RoleFilter = Role | 'all';
 type SourceFilter = SourceId | 'all';
 

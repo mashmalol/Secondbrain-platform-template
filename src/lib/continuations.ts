@@ -1,8 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import type { Continuation, ContinuationTurn } from '../types/brain';
 import { local, readJson, writeJson } from './storage';
+import { STORAGE_PREFIX } from './config';
 
-const CONTINUATIONS_KEY = 'secondmash.continuations.v1';
+const CONTINUATIONS_KEY = `${STORAGE_PREFIX}.continuations.v1`;
 const MAX_CONTINUATIONS = 80;
 
 type Listener = () => void;

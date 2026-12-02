@@ -2,8 +2,9 @@ import { useSyncExternalStore } from 'react';
 import type { Conversation } from '../types/brain';
 import { local, readJson, writeJson } from './storage';
 import { titleFrom, uid } from './format';
+import { STORAGE_PREFIX } from './config';
 
-const CONVERSATIONS_KEY = 'secondmash.conversations.v1';
+const CONVERSATIONS_KEY = `${STORAGE_PREFIX}.conversations.v1`;
 const MAX_CONVERSATIONS = 40;
 
 type Listener = () => void;

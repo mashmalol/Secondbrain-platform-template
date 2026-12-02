@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { ArrowLeft01Icon, Compass01Icon, Home01Icon, Search01Icon } from '@hugeicons/core-free-icons';
 import { EmptyState } from '../components/ui/Bits';
+import { APP_NAME } from '../lib/config';
 
 export function NotFoundPage() {
   return (
@@ -11,7 +12,7 @@ export function NotFoundPage() {
           <div className="eyebrow">Lost in the archive</div>
           <h1 className="page-title">This shelf is empty.</h1>
           <p className="page-sub">
-            The page you asked for is not part of Secondmash. Head home, browse the archive, or search the messages
+            The page you asked for is not part of {APP_NAME}. Head home, browse the archive, or search the messages
             directly.
           </p>
         </div>
