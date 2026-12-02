@@ -9,39 +9,24 @@ export interface ProviderPreset {
   hint: string;
 }
 
+export const OPENROUTER_MODELS = [
+  'deepseek/deepseek-chat',
+  'deepseek/deepseek-v4.1-flash',
+  'openai/gpt-4.1-mini',
+  'openai/gpt-4.1',
+  'anthropic/claude-sonnet-5.5',
+  'google/gemini-4-neon',
+  'meta-llama/llama-3.3-70b-instruct',
+  'qwen/qwen-2.5-72b-instruct'
+];
+
 export const PROVIDERS: ProviderPreset[] = [
-  {
-    id: 'deepseek',
-    label: 'DeepSeek',
-    baseUrl: 'https://api.deepseek.com/v1',
-    models: ['deepseek-chat', 'deepseek-reasoner'],
-    hint: 'Your export comes from DeepSeek. Keys start with sk-.'
-  },
-  {
-    id: 'openai',
-    label: 'OpenAI',
-    baseUrl: 'https://api.openai.com/v1',
-    models: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o-mini'],
-    hint: 'Any OpenAI-compatible key with chat completions access.'
-  },
   {
     id: 'openrouter',
     label: 'OpenRouter',
     baseUrl: 'https://openrouter.ai/api/v1',
-    models: [
-      'deepseek/deepseek-chat',
-      'deepseek/deepseek-r1',
-      'openai/gpt-4.1-mini',
-      'anthropic/claude-sonnet-4'
-    ],
-    hint: 'One key for many models. Billing happens on OpenRouter.'
-  },
-  {
-    id: 'custom',
-    label: 'Custom endpoint',
-    baseUrl: '',
-    models: [],
-    hint: 'Any OpenAI-compatible /chat/completions endpoint, including a local server.'
+    models: OPENROUTER_MODELS,
+    hint: 'One OpenRouter key reaches every major model. Billing happens on OpenRouter.'
   }
 ];
 
@@ -59,9 +44,9 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  providerId: 'deepseek',
-  baseUrl: 'https://api.deepseek.com/v1',
-  model: 'deepseek-chat',
+  providerId: 'openrouter',
+  baseUrl: 'https://openrouter.ai/api/v1',
+  model: OPENROUTER_MODELS[0],
   rememberKey: true,
   includeThinking: false,
   effort: 'Medium',
@@ -77,9 +62,11 @@ export const KEY_HINT = 'sk-…';
 export const loadSettings = (): Settings => {
   const stored = readJson<Partial<Settings>>(local(), SETTINGS_KEY, {});
   const merged = { ...DEFAULT_SETTINGS, ...stored };
-  const preset = PROVIDERS.find(provider => provider.id === merged.providerId) ?? PROVIDERS[0];
-  if (!merged.baseUrl) merged.baseUrl = preset.baseUrl;
-  if (!merged.model) merged.model = preset.models[0] ?? '';
+  const provider = PROVIDERS[0];
+  if (merged.providerId !== provider.id) merged.model = provider.models[0];
+  merged.providerId = provider.id;
+  merged.baseUrl = provider.baseUrl;
+  if (!merged.model) merged.model = provider.models[0];
   return merged;
 };
 

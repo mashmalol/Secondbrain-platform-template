@@ -49,7 +49,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   }, [settings.reduceMotion]);
 
   useEffect(() => {
-    document.documentElement.dataset.hasKey = key ? '' : undefined;
+    if (key) document.documentElement.dataset.hasKey = '';
+    else delete document.documentElement.dataset.hasKey;
   }, [key]);
 
   const update = useCallback(

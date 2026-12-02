@@ -2,7 +2,7 @@
 
 A local-first second brain over your AI chat exports — a DeepSeek export and a
 ChatGPT export. Browse 392 sessions, search 16,895 passages, read the reasoning
-between the prompts and answers, and ask an OpenAI-compatible model questions
+between the prompts and answers, and ask an OpenRouter model questions
 answered **only** from your own history — with citations that jump back to the
 exact message. The **Dots** view draws every chat as a star, joined by lines to
 the chats it shares topics with.
@@ -101,7 +101,7 @@ public/brain/
 | `/search?q=` | Full-text search with role/provider/reasoning/date filters, highlighted snippets, grouped by session |
 | `/brain` | Ask-your-archive chat with streaming, tool activity, citations, a sources rail, and persisted conversations |
 | `/notes`, `/notes/:id` | Markdown notes with tags, autosave, source-message links, delete confirmation |
-| `/settings` | Provider/model/key, retrieval effort, toggles, backup import/export, archive stats, danger zone |
+| `/settings` | OpenRouter model/key, retrieval effort, toggles, backup import/export, archive stats, danger zone |
 
 Routes use `HashRouter`, so the static build works on any host without rewrite rules.
 
@@ -109,23 +109,19 @@ Routes use `HashRouter`, so the static build works on any host without rewrite r
 
 ## Connecting a model
 
-Open **Settings → Model connection** (or the “Add API key” button).
+Open **Settings → Model connection** (or the “Add API key” button). OpenRouter is the
+only provider; the endpoint is fixed at `https://openrouter.ai/api/v1`.
 
-Presets:
+1. Pick a model from the live OpenRouter catalogue. The list is fetched from
+   `https://openrouter.ai/api/v1/models`; if that request fails, a short built-in list
+   of common models is shown instead.
+2. Paste an OpenRouter key (`sk-or-v1-…`). **Test connection** checks the key before
+   saving.
 
-- **DeepSeek** — `https://api.deepseek.com/v1`, `deepseek-chat` / `deepseek-reasoner`
-- **OpenAI** — `https://api.openai.com/v1`
-- **OpenRouter** — `https://openrouter.ai/api/v1`
-- **Custom** — any OpenAI-compatible `/chat/completions` endpoint
-
-The key is sent directly from your browser to the base URL you configure. It is never
-bundled or proxied. “Remember on this device” stores it in `localStorage`; turn it off
-to keep the key in `sessionStorage` for the current tab only. The **Forget saved key**
-button removes both.
-
-If the provider does not allow browser (CORS) requests, the app shows a clear network
-error. DeepSeek and OpenRouter allow direct browser calls; a local OpenAI-compatible
-server may need CORS enabled.
+The key is sent directly from your browser to OpenRouter. It is never bundled or
+proxied. “Remember on this device” stores it in `localStorage`; turn it off to keep the
+key in `sessionStorage` for the current tab only. The **Forget saved key** button removes
+both.
 
 ### Demo mode
 
@@ -211,8 +207,8 @@ exports always draw the same map.
   (`secondmash.api-key`) are in `localStorage`; a session-only key uses
   `secondmash.session-key` in `sessionStorage`.
 - A question sent to a model includes the retrieved passages or the recent turns of the
-  reader you are continuing, so those excerpts leave the browser and go to the provider
-  you chose. Nothing else does.
+  reader you are continuing, so those excerpts leave the browser and go to OpenRouter.
+  Nothing else does.
 - **Export notes & chats** downloads a JSON backup containing notes, conversations, and
   continuations — not the API key or settings.
 - **Danger zone → Erase everything** clears notes, conversations, continuations, the key,
@@ -263,8 +259,8 @@ attachment URLs follow `import.meta.env.BASE_URL` automatically.
   `npm run dev` so Vite re-reads the public directory.
 - **Search stays on “Indexing…”** — `chunks.json` is ~16 MB. The first search loads it in
   a worker; later searches are fast. Hard-refresh if the worker crashed.
-- **“The browser could not reach the API”** — check the base URL, the model name, and
-  whether the provider allows CORS from your origin.
-- **401/403 from the provider** — the key was rejected; replace it in Settings.
+- **“The browser could not reach the API”** — check the selected model and that
+  `openrouter.ai` is reachable from your network.
+- **401/403 from OpenRouter** — the key was rejected; replace it in Settings.
 - **A document file is missing** — 81 document references were not included in the
   original export. The reader shows a notice instead of a broken attachment.

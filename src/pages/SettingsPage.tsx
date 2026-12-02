@@ -141,7 +141,7 @@ export function SettingsPage() {
           <h1 className="page-title">Your brain, your rules.</h1>
           <p className="page-sub">
             Choose the model that reads your archive, tune how much it retrieves, and keep your notes portable. Nothing
-            here leaves the browser unless you send a question to the provider you pick.
+            here leaves the browser unless you send a question to OpenRouter.
           </p>
         </div>
         <div className="page-actions">

@@ -75,7 +75,7 @@ const networkError = (error: unknown): never => {
   const message = error instanceof Error ? error.message : String(error);
   if (/failed to fetch|networkerror|load failed/i.test(message)) {
     throw new LlmError(
-      'The browser could not reach the API. Check the base URL, your connection, and whether the provider allows browser (CORS) requests.',
+      'The browser could not reach OpenRouter. Check your connection and try again.',
       undefined,
       'network'
     );
@@ -92,22 +92,22 @@ const readError = async (response: Response) => {
     detail = (await response.text().catch(() => '')).slice(0, 500);
   }
   if (response.status === 401 || response.status === 403) {
-    return new LlmError(detail || 'The API key was rejected. Check the key and provider.', response.status, 'auth');
+    return new LlmError(detail || 'The OpenRouter key was rejected. Replace it in Settings.', response.status, 'auth');
   }
   if (response.status === 429) {
     return new LlmError(detail || 'Rate limit reached. Wait a moment and try again.', 429, 'rate_limit');
   }
   if (response.status === 402) {
-    return new LlmError(detail || 'The provider reports insufficient credit for this key.', 402, 'billing');
+    return new LlmError(detail || 'OpenRouter reports insufficient credit for this key.', 402, 'billing');
   }
   if (response.status === 404) {
     return new LlmError(
-      detail || 'Endpoint not found. Check the base URL and model name.',
+      detail || 'OpenRouter could not find that model. Pick another one in Settings.',
       404,
       'not_found'
     );
   }
-  return new LlmError(detail || `The provider returned ${response.status}.`, response.status);
+  return new LlmError(detail || `OpenRouter returned ${response.status}.`, response.status);
 };
 
 export interface CompletionOptions {
@@ -270,11 +270,11 @@ export async function testConnection(config: LlmConfig): Promise<{ ok: boolean; 
       const count = Array.isArray(json?.data) ? json.data.length : 0;
       return {
         ok: true,
-        detail: count ? `Connected · ${count} models available` : 'Connected to the provider'
+        detail: count ? `Connected · ${count} models available` : 'Connected to OpenRouter'
       };
     }
     if (response.status === 401 || response.status === 403) {
-      return { ok: false, detail: 'The provider rejected this key.' };
+      return { ok: false, detail: 'OpenRouter rejected this key.' };
     }
     if (response.status === 404) {
       // Some compatible servers do not expose /models. Verify with a tiny call.

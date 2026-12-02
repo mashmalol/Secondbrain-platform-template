@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { HugeiconsIcon } from '@hugeicons/react';
 import {
   AlertCircleIcon,
@@ -9,15 +9,12 @@ import {
   LinkSquare02Icon
 } from '@hugeicons/core-free-icons';
 import { useSettings } from '../hooks/useSettings';
-import { PROVIDERS, presetFor, type Settings } from '../lib/settings';
+import { presetFor, type Settings } from '../lib/settings';
+import { loadOpenRouterModels, type OpenRouterModel } from '../lib/openrouter';
 import { testConnection } from '../lib/llm';
 import { Spinner } from './ui/Bits';
 
-const KEY_LINKS: Record<string, string> = {
-  deepseek: 'https://platform.deepseek.com/api_keys',
-  openai: 'https://platform.openai.com/api-keys',
-  openrouter: 'https://openrouter.ai/settings/keys'
-};
+const KEY_LINK = 'https://openrouter.ai/settings/keys';
 
 type Status =
   | { state: 'idle' }
@@ -39,25 +36,52 @@ export function ProviderForm({
   const [apiKey, setApiKey] = useState('');
   const [reveal, setReveal] = useState(false);
   const [status, setStatus] = useState<Status>({ state: 'idle' });
+  const [catalog, setCatalog] = useState<OpenRouterModel[] | null>(null);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
 
   const preset = useMemo(() => presetFor(draft.providerId), [draft.providerId]);
-  const keyLink = KEY_LINKS[draft.providerId];
   const effectiveKey = apiKey.trim() || key;
   const canSave = Boolean(effectiveKey) || !requireKey;
 
+  useEffect(() => {
+    const controller = new AbortController();
+    loadOpenRouterModels(controller.signal)
+      .then(models => {
+        setCatalog(models);
+        setCatalogError(null);
+      })
+      .catch(error => {
+        if (controller.signal.aborted) return;
+        setCatalogError(error instanceof Error ? error.message : 'The catalogue could not be loaded.');
+      });
+    return () => controller.abort();
+  }, []);
+
+  const models = useMemo(() => {
+    const options: OpenRouterModel[] =
+      catalog && catalog.length
+        ? catalog
+        : preset.models.map(model => ({ id: model, name: model }));
+    if (draft.model && !options.some(model => model.id === draft.model)) {
+      return [{ id: draft.model, name: draft.model }, ...options];
+    }
+    return options;
+  }, [catalog, preset.models, draft.model]);
+
+  const modelGroups = useMemo(() => {
+    const groups = new Map<string, OpenRouterModel[]>();
+    for (const model of models) {
+      const normalized = model.id.replace(/^~/, '');
+      const vendor = normalized.includes('/') ? normalized.slice(0, normalized.indexOf('/')) : 'other';
+      const list = groups.get(vendor) ?? [];
+      list.push(model);
+      groups.set(vendor, list);
+    }
+    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [models]);
+
   const patch = (next: Partial<Settings>) => {
     setDraft(previous => ({ ...previous, ...next }));
-    setStatus({ state: 'idle' });
-  };
-
-  const chooseProvider = (providerId: string) => {
-    const next = presetFor(providerId);
-    setDraft(previous => ({
-      ...previous,
-      providerId,
-      baseUrl: next.baseUrl || previous.baseUrl,
-      model: next.models[0] || ''
-    }));
     setStatus({ state: 'idle' });
   };
 
@@ -68,7 +92,7 @@ export function ProviderForm({
     }
     setStatus({ state: 'testing' });
     const result = await testConnection({
-      baseUrl: draft.baseUrl,
+      baseUrl: preset.baseUrl,
       model: draft.model,
       apiKey: effectiveKey
     });
@@ -80,9 +104,13 @@ export function ProviderForm({
       setStatus({ state: 'error', detail: 'Add an API key first.' });
       return;
     }
+    if (!draft.model.trim()) {
+      setStatus({ state: 'error', detail: 'Pick a model first.' });
+      return;
+    }
     update({
-      providerId: draft.providerId,
-      baseUrl: draft.baseUrl,
+      providerId: preset.id,
+      baseUrl: preset.baseUrl,
       model: draft.model.trim(),
       rememberKey: draft.rememberKey
     });
@@ -95,51 +123,37 @@ export function ProviderForm({
   return (
     <div className="stack" style={{ gap: compact ? 14 : 18 }}>
       <div className="form-grid">
-        <label className="field">
+        <div className="field">
           <span className="label">Provider</span>
-          <select className="select" value={draft.providerId} onChange={event => chooseProvider(event.target.value)}>
-            {PROVIDERS.map(provider => (
-              <option key={provider.id} value={provider.id}>
-                {provider.label}
-              </option>
-            ))}
-          </select>
-        </label>
+          <div className="row" style={{ minHeight: 38 }}>
+            <span className="chip chip--accent">{preset.label}</span>
+          </div>
+          <span className="hint">The only model gateway this build talks to.</span>
+        </div>
 
         <label className="field">
           <span className="label">Model</span>
-          <input
-            className="input"
+          <select
+            className="select"
             value={draft.model}
-            list="provider-models"
             onChange={event => patch({ model: event.target.value })}
-            placeholder="model name"
-            spellCheck={false}
-          />
-          <datalist id="provider-models">
-            {preset.models.map(model => (
-              <option key={model} value={model} />
+          >
+            {modelGroups.map(([vendor, list]) => (
+              <optgroup key={vendor} label={vendor}>
+                {list.map(model => (
+                  <option key={model.id} value={model.id} title={model.id}>
+                    {model.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
-          </datalist>
-        </label>
-
-        <label className="field form-grid--full">
-          <span className="label">Base URL</span>
-          <input
-            className="input mono"
-            value={draft.baseUrl}
-            onChange={event => patch({ baseUrl: event.target.value })}
-            placeholder="https://api.example.com/v1"
-            spellCheck={false}
-          />
+          </select>
           <span className="hint">
-            {preset.hint}{' '}
-            {keyLink ? (
-              <a className="link" href={keyLink} target="_blank" rel="noreferrer noopener">
-                Get a key
-                <HugeiconsIcon icon={LinkSquare02Icon} size={12} strokeWidth={2} />
-              </a>
-            ) : null}
+            {catalog
+              ? `${catalog.length} models from OpenRouter’s live catalogue.`
+              : catalogError
+                ? `Live catalogue unavailable — showing ${preset.models.length} common models.`
+                : 'Loading OpenRouter’s model catalogue…'}
           </span>
         </label>
 
@@ -160,7 +174,7 @@ export function ProviderForm({
                   setApiKey(event.target.value);
                   setStatus({ state: 'idle' });
                 }}
-                placeholder={key ? 'Replace the saved key…' : 'sk-…'}
+                placeholder={key ? 'Replace the saved key…' : 'sk-or-v1-…'}
                 autoComplete="off"
                 spellCheck={false}
                 style={{ paddingRight: 42 }}
@@ -177,8 +191,12 @@ export function ProviderForm({
             </div>
           </div>
           <span className="hint">
-            Sent directly from this browser to the provider you choose. It never touches an archive server — there isn’t
-            one.
+            Sent directly from this browser to <span className="mono">{preset.baseUrl}</span>. It never touches an
+            archive server — there isn’t one.{' '}
+            <a className="link" href={KEY_LINK} target="_blank" rel="noreferrer noopener">
+              Get an OpenRouter key
+              <HugeiconsIcon icon={LinkSquare02Icon} size={12} strokeWidth={2} />
+            </a>
           </span>
         </label>
 

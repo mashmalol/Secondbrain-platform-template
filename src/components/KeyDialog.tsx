@@ -12,7 +12,7 @@ export function KeyDialog() {
       open={keyDialog.open}
       onClose={closeKeyDialog}
       title="Connect a model"
-      description="Secondmash is static and local-first. Pick any OpenAI-compatible provider and paste your key."
+      description="Secondmash is static and local-first. Connect OpenRouter, pick a model, and paste your key."
       wide
     >
       {keyDialog.reason ? (
